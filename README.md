@@ -45,4 +45,25 @@ Import Random library (to be able to randomly place food)
 * Multiple Food with different point values
 * Add randomized 'barriers'
 * Level up - as the snake gets to a certain length, go to a different level with obstacles (walls) created.  You level up when your snake gets a certain body length
-* Create it to play on mobile device or computer
+* Create it to play on mobile device or computer -- DONE
+
+## Web version
+
+The repository now includes a browser version in `index.html`, `styles.css`, and
+`game.js`. It runs without a backend or build step and stores high scores in the
+browser's local storage.
+
+To test it locally, run this command from the project directory:
+
+```bash
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000` in a browser.
+
+### Deploy to Vercel
+
+Import this Git repository at [vercel.com/new](https://vercel.com/new). Leave the
+framework preset as **Other** and deploy with the repository root as the root
+directory. Vercel will serve the static site directly; no build command or output
+directory is required.

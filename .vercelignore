@@ -1,0 +1,5 @@
+.git
+.trunk
+**/__pycache__/**
+*.py
+snake_scores.json

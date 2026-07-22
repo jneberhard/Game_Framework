@@ -2,6 +2,7 @@ import arcade
 import random
 from utils.food import create_food, create_poison
 from utils.scores import load_scores, update_scores
+import math
 
 
 class GameView(arcade.View):
@@ -40,6 +41,7 @@ class GameView(arcade.View):
         self.paused = False
         self.pause_text = arcade.Text("PAUSED - Press P to continue", self.game_size // 2, self.game_size // 2, arcade.color.WHITE, 25, anchor_x="center")
         self.score = 0
+        self.grow_segments = 0
         self.score_text = arcade.Text(f"Score: {self.score}", 10, self.game_size - 25, arcade.color.WHITE, 18)  #use arcade.Text
         self.poison_list = arcade.SpriteList()
 
@@ -90,6 +92,12 @@ class GameView(arcade.View):
             return
         if self.game_over:
             return
+
+        for food in self.food_list:
+            if getattr(food, "is_special", False):
+                food.sparkle_phase += delta_time * 6
+                food.scale = 0.625 + 0.08 * math.sin(food.sparkle_phase)
+
         self.move_timer += delta_time
 
         if self.move_timer >= self.move_delay:
@@ -98,6 +106,13 @@ class GameView(arcade.View):
             for i in range(len(self.snake_list) - 1, 0, -1):
                 self.snake_list[i].center_x = self.snake_list[i-1].center_x
                 self.snake_list[i].center_y = self.snake_list[i-1].center_y
+
+            if self.grow_segments > 0:
+                new_segment = arcade.Sprite("assets/textures/snake_body.png", scale=.625)
+                new_segment.center_x = self.snake_list[-1].center_x
+                new_segment.center_y = self.snake_list[-1].center_y
+                self.snake_list.append(new_segment)
+                self.grow_segments -= 1
 
             #move head
             head = self.snake_list[0]
@@ -111,16 +126,13 @@ class GameView(arcade.View):
                 sound = random.choice(self.eat_sound)
                 arcade.play_sound(sound)
                 #add new segment to snake
-                new_segment = arcade.Sprite("assets/textures/snake_body.png", scale=.625)
-                new_segment.center_x = self.snake_list[-1].center_x
-                new_segment.center_y = self.snake_list[-1].center_y
-                self.snake_list.append(new_segment)
+                self.grow_segments += food.points
 
                 #create new food (from utils food.py)
                 self.food = create_food(self.food_list, self.game_size, self.snake_list, self.poison_list)
 
                 #add to the score
-                self.score += 1
+                self.score += food.points
                 self.score_text.text = f"Score: {self.score}"
 
                 if self.score %5 == 0:
